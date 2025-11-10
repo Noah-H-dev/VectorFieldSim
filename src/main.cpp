@@ -32,10 +32,10 @@ float precision = 0.05;
 
 
 double x_equation(double x, double y) {
-    return x*x;
+    return y;
 }
 double y_equation(double x, double y) {
-    return y-x;
+    return x*x;
 }
 
 struct vecArrow {
@@ -98,6 +98,7 @@ struct vecArrow {
         model = glm::rotate(model,(float) rad, glm::vec3(0.0f, 0.0f, 1.0f));
         model = glm::scale(model, glm::vec3(mag, 1.0f, 1.0f));
 
+
         vecShader->setMat4("projection", projection);
         vecShader->setMat4("model", model);
 
@@ -109,7 +110,7 @@ struct vecArrow {
             model = glm::translate(model, glm::vec3(xPos, yPos, 0.0f));           // Position at arrow origin
             model = glm::rotate(model, (float)rad, glm::vec3(0.0f, 0.0f, 1.0f)); // Rotate to match arrow
             model = glm::translate(model, glm::vec3(mag * 0.1f, 0.0f, 0.0f));    // Move to arrow tip
-            model = glm::scale(model, glm::vec3(0.01f, 0.01f, 1.0f));  // Scale arrowhead
+            model = glm::scale(model, glm::vec3(0.01f * xBound/0.5f, 0.01f * xBound/0.5f, 1.0f));  // Scale arrowhead
             vecShader->setMat4("model", model);
             glBindVertexArray(pointVAO);
             glDrawArrays(GL_TRIANGLES, 0, 3);
@@ -143,6 +144,7 @@ void drawVectorField(vecArrow &vec) {
             std::vector<double> data2 = pointData(-i, j);
             std::vector<double> data3 = pointData(i, -j);
             std::vector<double> data4 = pointData(-i, -j);
+
             vec.draw(data1[1], data1[0], i, j);
             vec.draw(data2[1], data2[0], -i, j);
             vec.draw(data3[1], data3[0], i, -j);
@@ -177,6 +179,8 @@ int main()
     vecArrow xAxis(axisShader, false);
     vecArrow yAxis(axisShader, false);
     vecArrow hashMarks(axisShader, false);
+
+
     glfwSetScrollCallback(window, scroll_callback);
 
     while (!glfwWindowShouldClose(window)){
@@ -207,6 +211,8 @@ void scroll_callback(GLFWwindow *window, double xoffset, double yoffset) {
     xBound = (xBound < 0.5f)? 0.5f : xBound;
     yBound += yoffset;
     yBound = (yBound < 0.5f)? 0.5f : yBound;
+
+    precision = xBound/10;
 
 }
 
